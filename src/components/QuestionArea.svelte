@@ -1,12 +1,26 @@
 <script>
- 
+  let { onSend } = $props();
+  let message = $state("");
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const text = message.trim();
+    if (text === "") return;
+
+    onSend({ role: "user", content: text });
+
+    message = "";
+  };
 </script>
 
-<form class="questionArea">
+<form class="questionArea" onsubmit={handleSubmit}>
   <label class="sr-only" for="chat-input">Ton message</label>
 
-  <textarea id="chat-input" rows="1" placeholder="Il fait beau aujourd'hui ?"
-  ></textarea>
+  <textarea
+    id="chat-input"
+    rows="1"
+    placeholder="Il fait beau aujourd'hui ?"
+    bind:value={message}></textarea>
   <button class="send" aria-label="Envoyer" type="submit">👆</button>
 </form>
 

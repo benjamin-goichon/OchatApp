@@ -4,22 +4,31 @@
   import Logo from "./Logo.svelte";
 </script>
 
-<div>
+<nav class="navbar">
   <Logo />
+  <h2 class="navbar__title">Conversations</h2>
   <ul class="conversations">
-    Conversations
-    <li><ConversationOption /></li>
-    <li><ConversationOption /></li>
-    <li><ConversationOption /></li>
+    <li class="conversation"><ConversationOption /></li>
+    <li class="conversation"><ConversationOption /></li>
+    <li class="conversation conversation--active"><ConversationOption /></li>
   </ul>
-
   <ConversationNew />
-</div>
+  </nav>
+
 
 <style>
-  div {
-    background-color: var(--color-sidebar);
+  .navbar {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    gap: var(--space-6);
   }
+  .conversation {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+.conversation:hover { background: var(--color-hover); }
+.conversation--active { background: var(--color-primary-soft); }
 </style>

@@ -2,6 +2,12 @@
   import Message from "./components/Message.svelte";
   import NavBar from "./components/NavBar.svelte";
   import QuestionArea from "./components/QuestionArea.svelte";
+
+  let conversations = $state([{ role: "user", content: "..." }]);
+
+  const addConversation = (conversation) => {
+    conversations.push(conversation);
+  };
 </script>
 
 <div class="app">
@@ -9,23 +15,12 @@
   <main class="chat">
     <div class="messages">
       <div class="messages__list">
-        <Message role="user" content="Une idée de soupe de saison ?" />
-        <Message role="ia" content="Un velouté de potimarron au gingembre." />
-        <Message role="user" content="Une idée de soupe de saison ?" />
-        <Message role="ia" content="Un velouté de potimarron au gingembre." />
-        <Message role="user" content="Une idée de soupe de saison ?" />
-        <Message role="ia" content="Un velouté de potimarron au gingembre." />
-
-        <Message role="user" content="Inditum perduceret: cum instabat inditum periculorum genere inditum hoc dextera quo unde et suum periculorum multorum quo et vicarium quo.?" />
-        <Message
-          role="ia"
-          content="Capitibus quidem Sannione spatia illuc basternis longius basternis quod discurrunt voragines Sannione quod relicto ampla imitatae quidem relicto progrediar subversasque agmina properantes et sine inlecebras et relicto equos basternis familiarium per basternis dicitur cuncta imitatae spatia equos properantes publicos post per spatia Sannione silices spatia et globos."
-        />
-        <Message role="user" content="Une idée de soupe de saison ?" />
-        <Message role="ia" content="Un velouté de potimarron au gingembre." />
+        {#each conversations as conversation}
+          <Message role={conversation.role} content={conversation.content} />
+        {/each}
       </div>
       <div class="chat__input">
-        <QuestionArea />
+        <QuestionArea onSend = {addConversation}/>
       </div>
     </div>
   </main>
