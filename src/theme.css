@@ -1,0 +1,97 @@
+/* Thème "Lin & Mousse" pour l'app de chat IA
+   Import : dans src/app.css (ou +layout.svelte), puis var(--xxx) dans tes composants. */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap');
+
+:root {
+  /* Fonds */
+  --color-bg: #F6F3EC;          /* zone de chat */
+  --color-surface: #FFFDF8;     /* champ de saisie, cartes, modales */
+  --color-sidebar: #EFEAE0;     /* barre latérale */
+  --color-border: #E2DCCF;
+
+  /* Texte */
+  --color-text: #2B2A26;
+  --color-text-muted: #6E6A60;  /* dates, placeholders, métadonnées */
+
+  /* Couleur principale : mousse */
+  --color-primary: #4F6B4A;     /* bouton envoyer, nouveau chat */
+  --color-primary-hover: #3F5A3B;
+  --color-on-primary: #FFFFFF;
+  --color-primary-soft: #E3EADB;  /* bulle utilisateur, conversation active */
+  --color-on-primary-soft: #2F4430;
+
+  /* Accent : terracotta. Décoratif uniquement (points, icônes, soulignés).
+     Pas de texte blanc dessus : contraste trop faible. */
+  --color-accent: #C0714F;
+
+  /* États */
+  --color-danger: #A8443A;
+  --color-hover: rgba(43, 42, 38, 0.05);
+  --focus-ring: 0 0 0 3px rgba(79, 107, 74, 0.35);
+
+  /* Typo */
+  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;   /* logo, titres */
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lg: 1.25rem;     /* 20px */
+  --leading: 1.6rem;
+
+  /* Formes */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-bubble: 18px 18px 4px 18px; /* bulle utilisateur */
+  --radius-pill: 999px;               /* input, boutons */
+  --shadow-input: 0 2px 12px rgba(60, 50, 30, 0.08);
+
+  /* Espacements */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --chat-max-width: 720px;
+
+  --transition: 150ms ease;
+}
+
+/* Mode sombre auto selon le système */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1C1E1A;
+    --color-surface: #252822;
+    --color-sidebar: #20221D;
+    --color-border: #33372F;
+    --color-text: #ECE8DE;
+    --color-text-muted: #A3A094;
+    --color-primary: #8FAF86;
+    --color-primary-hover: #A3C29A;
+    --color-on-primary: #1C1E1A;
+    --color-primary-soft: #2E3A2B;
+    --color-on-primary-soft: #D4E2CC;
+    --color-accent: #D98B68;
+    --color-danger: #E07A6E;
+    --color-hover: rgba(236, 232, 222, 0.06);
+    --focus-ring: 0 0 0 3px rgba(143, 175, 134, 0.4);
+    --shadow-input: 0 2px 12px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+::selection { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
