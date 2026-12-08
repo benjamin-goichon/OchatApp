@@ -43,3 +43,40 @@ Rien de particulier pour l'instant. Je pense avoir bien avancé aujourd'hui et �
 - Me concentrer sur les interactions entre tous les éléments (JavaScript, fonctions, props). J'aimerais avoir le déclic sur les fonctions pour que ça devienne plus naturel pour moi.
 - Ajouter un bouton pour dérouler la navbar en vue mobile (je ne l'avais pas prévu dans le wireframe).
 - Si j'ai le temps : créer une page d'accueil.
+
+## Carnet de bord – Jour 2
+
+Aujourd'hui, j'ai commencé par lire les consignes et les objectifs de la journée.
+
+### Ce que j'ai fait techniquement
+
+- J'ai peaufiné l'intégration HTML/CSS de l'application.
+- J'ai appris à relier l'API d'IA à mon code :
+  - j'ai utilisé `fetch` pour envoyer les questions et récupérer les réponses, et ça s'est bien passé ;
+  - j'ai découvert les clés API et l'en-tête d'autorisation avec le `Bearer`.
+- J'ai fait en sorte que la page défile automatiquement vers le bas quand un nouveau message apparaît, et que seule la zone de chat défile (pas toute la page).
+- J'ai ajouté du style CSS pour afficher proprement les réponses de l'IA écrites en Markdown.
+- J'ai différencié les bulles de message :
+  - les bulles de l'IA sont rouge-orangé et collées à gauche ;
+  - mes messages envoyés sont collés à droite.
+- J'ai ajouté une pop-up à l'ouverture de l'application qui demande la clé API. Elle est enregistrée dans le `localStorage`, donc on n'a pas besoin de la retaper à chaque fois. J'en suis content, c'est très propre.
+
+### Ce que je voulais faire mais que je n'ai pas eu le temps de faire
+
+- Peaufiner la vue téléphone avec un menu burger qui, quand on appuie dessus, fait dérouler la navigation sur l'écran.
+- Ajouter un bouton pour sélectionner une conversation et avoir une conversation active.
+
+### Points bloquants
+
+- Toujours les **fonctions** et les **props**. Ça avance petit à petit. Demain, avec les boutons modifier et supprimer, il y aura de nouvelles fonctions et de nouveaux props à écrire : à force, ça va rentrer.
+
+### Bilan
+
+Dans l'ensemble, ça se passe bien.
+
+### Prochaines étapes
+
+- Découvrir et utiliser PocketBase demain.
+- En profiter pour finaliser les boutons modifier et supprimer des conversations avec PocketBase.
+- Faire le menu burger pour la vue mobile et la sélection de la conversation active.
+- Si ce n'est pas encore acquis d'ici là, faire des révisions centrées sur les fonctions et les props ce week-end.
