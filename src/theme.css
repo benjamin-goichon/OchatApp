@@ -21,6 +21,12 @@
   --color-primary-soft: #E3EADB;  /* bulle utilisateur, conversation active */
   --color-on-primary-soft: #2F4430;
 
+  /* Bulle IA : terracotta clair, dérivé de l'accent.
+     Chaud (orangé) face au vert froid de la bulle utilisateur → on les distingue d'un coup d'œil.
+     Contraste texte/fond ≈ 9:1 (largement au-dessus du minimum WCAG de 4.5:1). */
+  --color-assistant-soft: #F5E6DD;
+  --color-on-assistant-soft: #5A2E1C;
+
   /* Accent : terracotta. Décoratif uniquement (points, icônes, soulignés).
      Pas de texte blanc dessus : contraste trop faible. */
   --color-accent: #C0714F;
@@ -43,6 +49,7 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-bubble: 18px 18px 4px 18px; /* bulle utilisateur */
+  --radius-bubbleassistant: 18px 18px 18px 4px; /* bulle IA */
   --radius-pill: 999px;               /* input, boutons */
   --shadow-input: 0 2px 12px rgba(60, 50, 30, 0.08);
 
@@ -71,6 +78,8 @@
     --color-on-primary: #1C1E1A;
     --color-primary-soft: #2E3A2B;
     --color-on-primary-soft: #D4E2CC;
+    --color-assistant-soft: #3A2A22;     /* bulle IA en sombre : brun terracotta */
+    --color-on-assistant-soft: #F0D5C6;
     --color-accent: #D98B68;
     --color-danger: #E07A6E;
     --color-hover: rgba(236, 232, 222, 0.06);

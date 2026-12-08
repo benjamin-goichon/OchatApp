@@ -1,3 +1,9 @@
+<!--
+  ConversationNew.svelte : champ + bouton pour créer une conversation.
+  Statique pour l'instant : le bouton ne fait encore rien.
+  Futur CRUD → le "Create" des conversations (même principe que QuestionArea :
+  un $state relié à l'input avec bind:value, et une fonction reçue du parent en prop).
+-->
 <div class="newConversation">
   <input
     type="text"

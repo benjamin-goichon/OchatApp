@@ -1,3 +1,7 @@
+<!--
+  Logo.svelte : le logo cliquable (ramène à l'accueil "/").
+  Composant sans logique : juste du HTML et du CSS.
+-->
 <a href="/" class="brand">
 <img src="../public/chat-logo.svg" alt="logo Ochat" width="48" height="48">
 <h1>Chat</h1>

@@ -1,7 +1,18 @@
+<!--
+  Message.svelte : affiche UN message (une bulle).
+  Il ne sait rien de l'API : il reçoit juste un rôle et un texte.
+-->
 <script>
+  // On récupère les props envoyées par App.svelte.
+  // "= user" et "= ''" sont des valeurs par défaut, utilisées si la prop est absente
+  // (undefined). Attention : c'est pour ça qu'un objet mal formé donnait une bulle user vide.
   let { role = "user", content = "" } = $props();
 </script>
 
+<!-- La classe est construite avec le rôle :
+     role "user"      → class="message message--user"      (bulle verte à droite)
+     role "assistant" → class="message message--assistant" (texte IA pleine largeur)
+     {content} affiche le texte. Svelte l'échappe : du HTML dedans s'affiche comme du texte. -->
 <div class="message message--{role}">{content}</div>
 
 <style>
@@ -23,9 +34,12 @@
   }
 
   /* IA : pas de fond, pleine largeur */
-  .message--ia {
+  .message--assistant {
     color: var(--color-text);
     padding: var(--space-2) 0;
+    max-width: min(80%, 560px);
+    background: var(--color-assistant-soft);
+    border-radius: var(--radius-bubbleassistant);
   }
 
   /* Téléphone : la bulle peut prendre plus de place */

@@ -1,7 +1,16 @@
+<!--
+  ConversationOption.svelte : une ligne de la liste des conversations.
+  Statique pour l'instant (titre écrit en dur, boutons sans action).
+  Futur CRUD → le titre viendra d'une prop, "Renommer" = Update, "Supprimer" = Delete.
+-->
 <div class="conversation">
+  <!-- Le titre de la conversation (plus tard : une prop au lieu de "Conversation 1") -->
   <a href="/" class="conversation__link">Conversation 1</a>
 
+  <!-- Les boutons d'action, visibles au survol (voir le CSS plus bas).
+       Les icônes sont des SVG dessinés directement dans le HTML. -->
   <div class="conversation__actions">
+    <!-- Bouton "Renommer" (futur Update) -->
     <button class="icon-btn" aria-label="Renommer la conversation">
       <svg
         width="16"
@@ -18,6 +27,7 @@
         />
       </svg>
     </button>
+    <!-- Bouton "Supprimer" (futur Delete) -->
     <button
       class="icon-btn icon-btn--danger"
       aria-label="Supprimer la conversation"
