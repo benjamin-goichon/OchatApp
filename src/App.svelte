@@ -8,8 +8,9 @@
   import Message from "./components/Message.svelte";
   import NavBar from "./components/NavBar.svelte";
   import QuestionArea from "./components/QuestionArea.svelte";
-  // Les accolades { } = import "nommé" : on prend la fonction exportée par api.js.
-  import { sendMessage } from "./api.js";
+  // Les accolades { } = import "nommé" : on prend la fonction exportée par ai.js.
+  import { sendMessage } from "./ai.js";
+  import { getMessages, saveMessage } from "./pocketbase.js";
   import AskApi from "./components/AskApi.svelte";
 
   // $state = une variable "réactive" : quand elle change, Svelte met
@@ -25,7 +26,6 @@
     // On LIT conversations.length : c'est ce qui dit à Svelte
     // "relance cet effet quand le nombre de messages change".
     conversations.length;
-
     // On descend tout en bas de la zone qui défile.
     if (!messageEl) return;
     messageEl.scrollTo({ top: messageEl.scrollHeight, behavior: "smooth" });
@@ -36,15 +36,25 @@
     localStorage.setItem("API_KEY", API_KEY);
   };
 
+  const loadHistory = async () => {
+    const messages = await getMessages();
+    conversations = messages.map((m) => ({ role: m.role, content: m.content }));
+  };
+$effect(() => {
+  if (API_KEY === "") return;
+  loadHistory();
+});
   // Appelée par QuestionArea quand l'utilisateur envoie un message.
   // "async" car on doit attendre la réponse de l'IA (await).
   const addConversation = async (conversation) => {
     // 1. On ajoute TON message ({ role: "user", ... }) au tableau
     //    → il s'affiche tout de suite grâce à $state.
     conversations.push(conversation);
+    await saveMessage(conversation);
     // 2. On envoie tout l'historique à l'IA et on attend sa réponse.
     //    "response" vaut { role: "assistant", content: "..." }.
     const response = await sendMessage(conversations, API_KEY);
+    await saveMessage(response);
     // 3. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
     conversations.push(response);
   };

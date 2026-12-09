@@ -43,20 +43,32 @@
     color: var(--color-on-primary-soft);
     border-radius: var(--radius-bubble);
     white-space: pre-wrap; /* garde tes retours à la ligne (Maj + Entrée) */
+     transform-origin: bottom right;
+  animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
-
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.85) translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
   /* IA : pas de fond, pleine largeur */
   .message--assistant {
     color: var(--color-text);
     max-width: min(80%, 560px);
     background: var(--color-assistant-soft);
     border-radius: var(--radius-bubbleassistant);
+     animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
   /* Téléphone : la bulle peut prendre plus de place */
   @media (max-width: 600px) {
     .message--user {
       max-width: 90%;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+  .message { animation: none; }
+}
 </style>
