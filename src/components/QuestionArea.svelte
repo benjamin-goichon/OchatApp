@@ -4,7 +4,7 @@
 -->
 <script>
   // $props() = les données reçues du parent.
-  // Ici, "onSend" est la fonction addConversation de App.svelte.
+  // Ici, "onSend" est la fonction addMessage de App.svelte.
   let { onSend } = $props();
 
   // Le texte en cours de saisie. $state → réactif (relié à la textarea plus bas).

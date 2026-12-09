@@ -9,6 +9,7 @@
   let keyValue = $state("");
   let { setUserApiKey } = $props();
 
+  //Nettoie la clé saisie et vérifie qu'elle n'est pas vide
   const handleSubmitApi = (event) => {
     event.preventDefault();
     const apiKey = keyValue.trim();

@@ -3,9 +3,12 @@
   Statique pour l'instant (titre écrit en dur, boutons sans action).
   Futur CRUD → le titre viendra d'une prop, "Renommer" = Update, "Supprimer" = Delete.
 -->
-<div class="conversation">
+  <script>
+    let {title} = $props ();
+  </script>
+<li class="conversation">
   <!-- Le titre de la conversation (plus tard : une prop au lieu de "Conversation 1") -->
-  <a href="/" class="conversation__link">Conversation 1</a>
+  <a href="/" class="conversation__link">{title}</a>
 
   <!-- Les boutons d'action, visibles au survol (voir le CSS plus bas).
        Les icônes sont des SVG dessinés directement dans le HTML. -->
@@ -48,7 +51,7 @@
       </svg>
     </button>
   </div>
-</div>
+</li>
 
 <style>
   .conversation {

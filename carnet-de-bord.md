@@ -80,3 +80,67 @@ Dans l'ensemble, ça se passe bien.
 - En profiter pour finaliser les boutons modifier et supprimer des conversations avec PocketBase.
 - Faire le menu burger pour la vue mobile et la sélection de la conversation active.
 - Si ce n'est pas encore acquis d'ici là, faire des révisions centrées sur les fonctions et les props ce week-end.
+
+## Carnet de bord – Jour 3
+
+Aujourd'hui, je me suis occupé de la partie back-end du projet avec PocketBase, un CMS headless.
+
+### Ce que j'ai fait techniquement
+
+- J'ai installé une instance PocketBase dédiée au projet.
+- J'ai créé deux collections :
+  - `Messages` : tous les messages, ceux que j'envoie et les réponses de l'IA, bien différenciés grâce à leur rôle (`user` ou `assistant`) ;
+  - `Conversations` : la liste des conversations.
+- Chaque message est relié à une conversation par son ID (un champ relation dans PocketBase).
+- J'ai séparé mon code en deux fichiers JavaScript :
+  - `ai.js` (anciennement `api.js`) pour tout ce qui parle à l'IA ;
+  - `pocketbase.js` pour tout ce qui parle à la base de données.
+- J'ai écrit les requêtes vers PocketBase :
+  - `saveMessage` : à chaque envoi, mon message est stocké dans PocketBase, puis la réponse de l'IA l'est aussi ;
+  - `getMessages` : l'historique est rechargé au démarrage de l'application, une fois la clé API entrée (avec un `$effect`) ;
+  - `createConversation` et `getConversations` : on peut créer une conversation depuis la sidebar et la liste s'affiche à partir de la base.
+- J'ai branché la sidebar : `NavBar` charge et affiche les conversations, `ConversationNew` récupère le titre saisi et le remonte au parent par une prop, puis vide le champ.
+- J'ai pris de l'avance sur le défi du jour 4, puisque les deux collections sont déjà en place et que la sidebar avance.
+
+### Ce que j'ai compris aujourd'hui
+
+J'ai enfin eu le déclic sur les props et sur l'organisation du code. Ça fonctionne en trio :
+
+| Qui | Rôle |
+|---|---|
+| Les fichiers `.js` (`ai.js`, `pocketbase.js`) | Parlent aux serveurs, et c'est tout |
+| Les composants parents (`App`, `NavBar`) | Possèdent les données (`$state`), appellent les fichiers `.js` et mettent à jour l'affichage |
+| Les composants enfants (`QuestionArea`, `ConversationNew`, `AskApi`…) | Récupèrent ce que l'utilisateur tape et le remontent au parent grâce à une fonction reçue en prop |
+
+Je comprends de mieux en mieux le cheminement et la logique de l'ensemble, et c'est le plus important.
+
+### Points bloquants
+
+Ce n'est plus la logique qui me bloque, mais surtout la syntaxe. Quelques erreurs qui m'ont pris du temps aujourd'hui :
+
+- le chemin d'import : depuis `components/`, il faut `../pocketbase.js` et non `./pocketbase.js` ;
+- la différence entre `fonction` et `fonction()` : `onclick={maFonction(x)}` s'exécute tout de suite, il faut écrire `onclick={() => maFonction(x)}`, et `title.trim` sans parenthèses ne renvoie pas le texte nettoyé ;
+- `$props()` renvoie un objet : il faut écrire `let { title } = $props();` avec les accolades ;
+- les erreurs 400 de PocketBase : j'ai appris à afficher le détail de la réponse dans la console pour savoir quel champ pose problème (ici, la relation obligatoire vers la conversation) ;
+- la page qui se rechargeait en boucle : le dossier PocketBase est dans le projet, et Vite réagissait à chaque écriture dans la base. J'ai réglé ça dans la configuration de Vite.
+
+À force de pratiquer, je serai plus à l'aise avec la syntaxe.
+
+### Choix que j'ai faits
+
+- Un fichier JavaScript par service (l'IA d'un côté, PocketBase de l'autre), plutôt que de tout mettre dans le même fichier.
+- J'ai d'abord codé comme s'il n'y avait qu'une seule conversation, pour faire marcher l'enregistrement des messages avant de gérer plusieurs conversations.
+- Pour créer une conversation, j'enregistre d'abord en base, puis j'affiche, car j'ai besoin de l'ID renvoyé par PocketBase.
+- J'ai renommé mes fonctions pour qu'elles disent vraiment ce qu'elles font (`addMessage` dans `App`, `createConversation` dans `pocketbase.js`).
+
+### Bilan
+
+Une très bonne journée : le projet a beaucoup avancé, et surtout le déclic que j'attendais depuis le jour 1 est arrivé. Tout commence à bien s'aligner. Le projet est presque fini, et c'est un chouette projet.
+
+### Prochaines étapes
+
+- Relier vraiment chaque message à la conversation en cours.
+- Rendre une conversation active : la mettre en avant dans la sidebar et, au clic, afficher les messages de cette conversation.
+- Pouvoir renommer et supprimer les conversations (Update et Delete).
+- Faire le menu déroulant pour la vue téléphone.
+- Bonus, peut-être la semaine prochaine : une page d'accueil affichée à l'ouverture de l'appli. On irait dans les discussions pour retrouver les anciennes, et écrire un message créerait automatiquement une nouvelle discussion.

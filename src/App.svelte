@@ -17,46 +17,53 @@
   // automatiquement l'affichage à jour. Pas besoin de toucher au DOM à la main.
   // C'est un tableau de messages au format { role, content }.
   // Il commence vide : nouvelle conversation.
-  let conversations = $state([]);
+  let messages = $state([]);
   let messageEl = $state();
   let API_KEY = $state(localStorage.getItem("API_KEY") ?? "");
-
+const CONVERSATION_ID = "7ecandgk6ez4saq"
   // Se relance automatiquement à chaque nouveau message
+  //Descend en bas du chat à chaque nouveau message
   $effect(() => {
-    // On LIT conversations.length : c'est ce qui dit à Svelte
+    // On LIT messages.length : c'est ce qui dit à Svelte
     // "relance cet effet quand le nombre de messages change".
-    conversations.length;
+    messages.length;
     // On descend tout en bas de la zone qui défile.
     if (!messageEl) return;
     messageEl.scrollTo({ top: messageEl.scrollHeight, behavior: "smooth" });
   });
 
+  //Garde la clé API dans le state et dans le localStorage
   const setUserApiKey = (apiKey) => {
     API_KEY = apiKey;
     localStorage.setItem("API_KEY", API_KEY);
   };
 
+  //Appelle getMessages(), puis remplit le tableau messages
   const loadHistory = async () => {
-    const messages = await getMessages();
-    conversations = messages.map((m) => ({ role: m.role, content: m.content }));
+    const fil = await getMessages();
+    messages = fil.map((m) => ({ role: m.role, content: m.content }));
   };
+
+  //Lance loadHistory() dès qu'une clé API existe
 $effect(() => {
   if (API_KEY === "") return;
   loadHistory();
 });
+
+//Affiche ton message, le sauvegarde, demande la réponse à l'IA, puis la sauvegarde et l'affiche
   // Appelée par QuestionArea quand l'utilisateur envoie un message.
   // "async" car on doit attendre la réponse de l'IA (await).
-  const addConversation = async (conversation) => {
+  const addMessage = async (message) => {
     // 1. On ajoute TON message ({ role: "user", ... }) au tableau
     //    → il s'affiche tout de suite grâce à $state.
-    conversations.push(conversation);
-    await saveMessage(conversation);
+    messages.push(message);
+    await saveMessage(message, CONVERSATION_ID);
     // 2. On envoie tout l'historique à l'IA et on attend sa réponse.
     //    "response" vaut { role: "assistant", content: "..." }.
-    const response = await sendMessage(conversations, API_KEY);
-    await saveMessage(response);
+    const response = await sendMessage(messages, API_KEY);
+    await saveMessage(response, CONVERSATION_ID);
     // 3. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
-    conversations.push(response);
+    messages.push(response);
   };
 </script>
 
@@ -64,26 +71,26 @@ $effect(() => {
   {#if API_KEY === ""}
     <AskApi {setUserApiKey} />
   {:else}
-    <!-- Colonne de gauche : logo + liste des conversations -->
+    <!-- Colonne de gauche : logo + liste des messages -->
     <aside class="sidebar"><NavBar /></aside>
 
     <!-- Colonne de droite : le chat -->
     <main class="chat">
       <div class="message" bind:this={messageEl}>
         <div class="messages__list">
-          <!-- {#each} = une boucle : pour chaque objet du tableau "conversations",
+          <!-- {#each} = une boucle : pour chaque objet du tableau "messages",
              on crée un composant Message en lui passant son rôle et son texte
              (ce sont ses "props", comme des attributs HTML). -->
-          {#each conversations as conversation}
-            <Message role={conversation.role} content={conversation.content} />
+          {#each messages as message}
+            <Message role={message.role} content={message.content} />
           {/each}
         </div>
       </div>
       <div class="chat__input">
-        <!-- On donne à QuestionArea la fonction addConversation sous le nom "onSend".
+        <!-- On donne à QuestionArea la fonction addMessage sous le nom "onSend".
              QuestionArea ne sait pas ce qu'elle fait : il l'appelle juste au submit.
              C'est comme ça qu'un enfant "remonte" une info au parent. -->
-        <QuestionArea onSend={addConversation} />
+        <QuestionArea onSend={addMessage} />
       </div>
     </main>
   {/if}
@@ -106,7 +113,7 @@ $effect(() => {
     padding: var(--space-4);
     background: var(--color-sidebar);
     border-right: 1px solid var(--color-border);
-    overflow-y: auto; /* scroll si beaucoup de conversations */
+    overflow-y: auto; /* scroll si beaucoup de messages */
   }
 
   /* Colonne de droite : messages en haut, saisie en bas */

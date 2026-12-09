@@ -57,10 +57,6 @@ const sendMessage = async (messages, apiKey) => {
   // Le corps de la réponse arrive en texte JSON → .json() le retransforme en objet JS.
   // C'est aussi asynchrone (le corps peut arriver en plusieurs morceaux), d'où le 2e await.
   const result = await response.json();
-
-  // Pratique pour voir la structure complète dans la console du navigateur (F12).
-  console.log(result);
-
   // La réponse ressemble à :
   // { id, model, choices: [ { message: { role: "assistant", content: "..." } } ], usage }
   // On ne renvoie QUE le message, pour qu'il ait le même format { role, content }
@@ -68,6 +64,5 @@ const sendMessage = async (messages, apiKey) => {
   return result.choices[0].message;
 };
 
-// On exporte la fonction pour pouvoir l'importer dans d'autres fichiers
-// (ici : import { sendMessage } from "./api.js" dans App.svelte).
+
 export {sendMessage};
