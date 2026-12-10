@@ -1,5 +1,5 @@
 // =============================================================
-// api.js : tout ce qui parle à l'API d'IA est rangé ici.
+// ai.js : tout ce qui parle à l'API d'IA est rangé ici.
 // Les composants Svelte n'ont pas besoin de savoir COMMENT on
 // parle à l'API, ils appellent juste sendMessage().
 // =============================================================
@@ -60,7 +60,7 @@ const sendMessage = async (messages, apiKey) => {
   // La réponse ressemble à :
   // { id, model, choices: [ { message: { role: "assistant", content: "..." } } ], usage }
   // On ne renvoie QUE le message, pour qu'il ait le même format { role, content }
-  // que les messages déjà présents dans le tableau "conversations".
+  // que les messages déjà présents dans le tableau "messages".
   return result.choices[0].message;
 };
 

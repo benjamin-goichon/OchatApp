@@ -10,19 +10,18 @@
   import QuestionArea from "./components/QuestionArea.svelte";
   // Les accolades { } = import "nommé" : on prend la fonction exportée par ai.js.
   import { sendMessage } from "./ai.js";
-  import { getMessages, saveMessage } from "./pocketbase.js";
+  import { getMessages, saveMessage, createConversation } from "./pocketbase.js";
   import AskApi from "./components/AskApi.svelte";
 
-  // $state = une variable "réactive" : quand elle change, Svelte met
-  // automatiquement l'affichage à jour. Pas besoin de toucher au DOM à la main.
-  // C'est un tableau de messages au format { role, content }.
-  // Il commence vide : nouvelle conversation.
   let messages = $state([]);
   let messageEl = $state();
   let API_KEY = $state(localStorage.getItem("API_KEY") ?? "");
+  // La liste des conversations : partagée avec la NavBar grâce à bind:conversations
+  let conversations = $state([]);
+  // L'id de la conversation affichée (null = aucune conversation sélectionnée).
   let activeConversationId = $state(null);
-  // Se relance automatiquement à chaque nouveau message
-  //Descend en bas du chat à chaque nouveau message
+
+  // Descend en bas du chat à chaque nouveau message
   $effect(() => {
     // On LIT messages.length : c'est ce qui dit à Svelte
     // "relance cet effet quand le nombre de messages change".
@@ -38,40 +37,47 @@
     localStorage.setItem("API_KEY", API_KEY);
   };
 
-  const selectConversation = (activeID) => {
-    activeConversationId = activeID;
-  };
-  //Appelle getMessages(), puis remplit le tableau messages
-  const loadHistory = async (activeConversationId) => {
-    if (activeConversationId === null) {
+  // Charge les messages d'une conversation (ou vide le chat si aucune n'est sélectionnée)
+  const loadHistory = async (conversationId) => {
+    if (conversationId === null) {
       messages = [];
       return;
-    } else {
-      const fil = await getMessages(activeConversationId);
-      messages = fil.map((m) => ({ role: m.role, content: m.content }));
     }
+    const records = await getMessages(conversationId);
+    messages = records.map((m) => ({ role: m.role, content: m.content }));
   };
 
-  //Lance loadHistory() dès qu'une clé API existe
-  $effect(() => {
-    if (API_KEY === "") return;
-    loadHistory(activeConversationId);
-  });
+  // Appelée par la NavBar quand on clique sur une conversation (ou avec null
+  // quand on supprime la conversation ouverte) : on la rend active et on charge
+  // ses messages. C'est le SEUL endroit où on charge des messages depuis la base.
+  const selectConversation = (conversationId) => {
+    activeConversationId = conversationId;
+    loadHistory(conversationId);
+  };
 
-  //Affiche ton message, le sauvegarde, demande la réponse à l'IA, puis la sauvegarde et l'affiche
   // Appelée par QuestionArea quand l'utilisateur envoie un message.
-  // "async" car on doit attendre la réponse de l'IA (await).
+  // "async" car on doit attendre PocketBase et la réponse de l'IA (await).
   const addMessage = async (message) => {
-    if (activeConversationId === null) return;
     // 1. On ajoute TON message ({ role: "user", ... }) au tableau
-    //    → il s'affiche tout de suite grâce à $state.
+    //    → il s'affiche tout de suite (et l'écran d'accueil disparaît).
     messages.push(message);
+
+    // 2. Pas encore de conversation ? On en crée une automatiquement.
+    if (activeConversationId === null) {
+      const newConversation = await createConversation("Nouvelle discussion");
+      conversations.push(newConversation); // → elle apparaît dans la NavBar
+      activeConversationId = newConversation.id; // → elle devient active
+    }
+
+    // 3. On sauvegarde ton message dans cette conversation.
     await saveMessage(message, activeConversationId);
-    // 2. On envoie tout l'historique à l'IA et on attend sa réponse.
+
+    // 4. On envoie tout l'historique à l'IA et on attend sa réponse.
     //    "response" vaut { role: "assistant", content: "..." }.
     const response = await sendMessage(messages, API_KEY);
     await saveMessage(response, activeConversationId);
-    // 3. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
+
+    // 5. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
     messages.push(response);
   };
 </script>
@@ -80,22 +86,31 @@
   {#if API_KEY === ""}
     <AskApi {setUserApiKey} />
   {:else}
-    <!-- Colonne de gauche : logo + liste des messages -->
+    <!-- Colonne de gauche : logo + liste des conversations -->
     <aside class="sidebar">
-      <NavBar onSelect={selectConversation} activeID={activeConversationId} />
+      <NavBar
+        bind:conversations
+        onSelect={selectConversation}
+        activeId={activeConversationId}
+      />
     </aside>
 
     <!-- Colonne de droite : le chat -->
     <main class="chat">
       <div class="message" bind:this={messageEl}>
-        <div class="messages__list">
-          <!-- {#each} = une boucle : pour chaque objet du tableau "messages",
-             on crée un composant Message en lui passant son rôle et son texte
-             (ce sont ses "props", comme des attributs HTML). -->
-          {#each messages as message}
-            <Message role={message.role} content={message.content} />
-          {/each}
-        </div>
+        <!-- Aucun message (démarrage ou conversation vide) → écran d'accueil -->
+        {#if messages.length === 0}
+          <div class="welcome__message">Salut ! Tu as une question à me poser ?</div>
+        {:else}
+          <div class="messages__list">
+            <!-- {#each} = une boucle : pour chaque objet du tableau "messages",
+                 on crée un composant Message en lui passant son rôle et son texte
+                 (ce sont ses "props", comme des attributs HTML). -->
+            {#each messages as message}
+              <Message role={message.role} content={message.content} />
+            {/each}
+          </div>
+        {/if}
       </div>
       <div class="chat__input">
         <!-- On donne à QuestionArea la fonction addMessage sous le nom "onSend".
@@ -124,7 +139,7 @@
     padding: var(--space-4);
     background: var(--color-sidebar);
     border-right: 1px solid var(--color-border);
-    overflow-y: auto; /* scroll si beaucoup de messages */
+    overflow-y: auto; /* scroll si beaucoup de conversations */
   }
 
   /* Colonne de droite : messages en haut, saisie en bas */
@@ -143,6 +158,14 @@
     overflow-y: auto;
     padding: var(--space-6) var(--space-4);
   }
+
+  .welcome__message {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    font-size: var(--leading);
+    color: var(--color-text);
+  }
   /* Colonne de lecture centrée, comme dans les apps d'IA */
   .messages__list {
     max-width: var(--chat-max-width);
@@ -157,7 +180,8 @@
     padding: var(--space-3) var(--space-4) var(--space-6);
   }
 
-  /* Téléphone : on masque la barre latérale pour l'instant */
+  /* Téléphone : la barre latérale devient un en-tête en haut de l'écran
+     (le menu déroulant est géré dans NavBar.svelte) */
   @media (max-width: 768px) {
     .app {
       flex-direction: column; /* header au-dessus, conversation en dessous */

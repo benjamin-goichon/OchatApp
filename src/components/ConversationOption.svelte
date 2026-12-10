@@ -1,16 +1,31 @@
 <!--
   ConversationOption.svelte : une ligne de la liste des conversations.
-  Statique pour l'instant (titre écrit en dur, boutons sans action).
-  Futur CRUD → le titre viendra d'une prop, "Renommer" = Update, "Supprimer" = Delete.
+  Elle ne parle pas à PocketBase : elle prévient la NavBar avec les fonctions
+  reçues en props (onSelect, onRename, onDelete), en leur donnant SON id.
 -->
 <script>
+  // 1. Props reçues de la NavBar
   let { title, id, onDelete, onRename, onSelect, active } = $props();
 
-  // Fonction appelée au clic sur "Supprimer" : elle demande au parent (NavBar) de supprimer cette conversation.
-  // On la passe à onclick SANS parenthèses ; avec onclick={onDelete(id)}, la suppression se lancerait dès l'affichage.
+  // 2. États locaux (ne concernent que cette ligne)
+  let isEditing = $state(false); // true = on affiche le champ de saisie à la place du titre
+  let inputText = $state(""); // texte du champ de renommage
+
+  // 3. Fonctions
+  // Rappel : on les passe à onclick SANS parenthèses (onclick={handleDelete}).
+  // Avec onclick={onDelete(id)}, la suppression se lancerait dès l'affichage.
+
+  const handleSelect = () => onSelect(id);
+
   const handleDelete = () => onDelete(id);
-  let inputText = $state("");
-  let isEditing = $state(false);
+
+  // Clic sur le crayon : on préremplit le champ avec le titre actuel
+  const startEditing = () => {
+    inputText = title;
+    isEditing = true;
+  };
+
+  // Touche Entrée dans le champ : on envoie le nouveau titre et on ferme le champ
   const handleRename = (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -18,7 +33,6 @@
       isEditing = false;
     }
   };
-  const handleSelect = () => onSelect(id);
 </script>
 
 <li class="conversation" class:conversation--active={active}>
@@ -31,20 +45,17 @@
       onkeydown={handleRename}
     />
   {:else}
-    <!-- Le titre de la conversation (plus tard : une prop au lieu de "Conversation 1") -->
+    <!-- Le titre : un clic rend cette conversation active -->
     <button class="conversation__link" onclick={handleSelect}>{title}</button>
 
     <!-- Les boutons d'action, visibles au survol (voir le CSS plus bas).
        Les icônes sont des SVG dessinés directement dans le HTML. -->
     <div class="conversation__actions">
-      <!-- Bouton "Renommer" (futur Update) -->
+      <!-- Bouton "Renommer" (Update) -->
       <button
         class="icon-btn"
         aria-label="Renommer la conversation"
-        onclick={() => {
-          inputText = title;
-          isEditing = true;
-        }}
+        onclick={startEditing}
       >
         <svg
           width="16"
@@ -61,7 +72,7 @@
           />
         </svg>
       </button>
-      <!-- Bouton "Supprimer" (futur Delete) -->
+      <!-- Bouton "Supprimer" (Delete) -->
       <button
         class="icon-btn icon-btn--danger"
         aria-label="Supprimer la conversation"

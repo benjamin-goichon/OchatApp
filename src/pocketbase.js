@@ -1,14 +1,18 @@
 // Toutes les fonctions liées à la base de donnée : pocketbase
 
-const DB_URL = "http://127.0.0.1:8090/api/collections/Messages/records";
-const LIST_DB_URL =
+const MESSAGES_URL = "http://127.0.0.1:8090/api/collections/Messages/records";
+const CONVERSATIONS_URL =
   "http://127.0.0.1:8090/api/collections/Conversations/records";
 
-//Lit tous les messages enregistrés en base
+// ----- Messages -----
 
+// Lit les messages d'UNE conversation (filtre sur le champ "conversation")
 const getMessages = async (conversationId) => {
-const filter = encodeURIComponent(`conversation="${conversationId}"`);
-  const response = await fetch(`${DB_URL}?sort=created&perPage=500&filter=${filter}`);
+  // encodeURIComponent : rend les " et = sans danger dans une URL
+  const filter = encodeURIComponent(`conversation="${conversationId}"`);
+  const response = await fetch(
+    `${MESSAGES_URL}?sort=created&perPage=500&filter=${filter}`,
+  );
 
   if (!response.ok) {
     throw new Error(
@@ -19,10 +23,9 @@ const filter = encodeURIComponent(`conversation="${conversationId}"`);
   return data.items;
 };
 
-//Enregistre un message en base, rattaché à une conversation
-
+// Enregistre un message en base, rattaché à une conversation
 const saveMessage = async (message, conversationId) => {
-  const response = await fetch(DB_URL, {
+  const response = await fetch(MESSAGES_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -39,10 +42,11 @@ const saveMessage = async (message, conversationId) => {
   return data;
 };
 
-// Crée une conversation en base et renvoie l'objet créé (avec son id)
+// ----- Conversations -----
 
+// Crée une conversation en base et renvoie l'objet créé (avec son id)
 const createConversation = async (conversationName) => {
-  const response = await fetch(LIST_DB_URL, {
+  const response = await fetch(CONVERSATIONS_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title: conversationName }),
@@ -57,10 +61,9 @@ const createConversation = async (conversationName) => {
   return data;
 };
 
-//Supprime une conversation enregistrée dans pocketbase
-
+// Supprime une conversation (PocketBase ne renvoie rien, donc pas de .json())
 const deleteConversation = async (conversationId) => {
-  const response = await fetch(`${LIST_DB_URL}/${conversationId}`, {
+  const response = await fetch(`${CONVERSATIONS_URL}/${conversationId}`, {
     method: "DELETE",
   });
   if (!response.ok) {
@@ -70,10 +73,9 @@ const deleteConversation = async (conversationId) => {
   }
 };
 
-//Modifie la conversation dans pocketbase
-
+// Modifie le titre d'une conversation et renvoie l'objet modifié
 const updateConversation = async (newTitle, conversationId) => {
-  const response = await fetch(`${LIST_DB_URL}/${conversationId}`, {
+  const response = await fetch(`${CONVERSATIONS_URL}/${conversationId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title: newTitle }),
@@ -88,13 +90,12 @@ const updateConversation = async (newTitle, conversationId) => {
   return data;
 };
 
-//Lit toutes les conversations enregistrées en base
-
+// Lit toutes les conversations enregistrées en base
 const getConversations = async () => {
-  const response = await fetch(`${LIST_DB_URL}?sort=created&perPage=500`);
+  const response = await fetch(`${CONVERSATIONS_URL}?sort=created&perPage=500`);
   if (!response.ok) {
     throw new Error(
-      `Erreur ${response.status} lors du chargement de la conversation`,
+      `Erreur ${response.status} lors du chargement des conversations`,
     );
   }
   const data = await response.json();
