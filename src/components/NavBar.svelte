@@ -6,7 +6,13 @@
   import ConversationNew from "./ConversationNew.svelte";
   import ConversationOption from "./ConversationOption.svelte";
   import Logo from "./Logo.svelte";
-  import { createConversation, getConversations } from "../pocketbase.js";
+  import {
+    createConversation,
+    deleteConversation,
+    getConversations,
+    updateConversation,
+  } from "../pocketbase.js";
+  let { onSelect, activeID } = $props();
   let conversations = $state([]);
 
   //charge la liste des conversations qui vient de pocketbase
@@ -22,7 +28,19 @@
     const newConversation = await createConversation(title);
     conversations.push(newConversation);
   };
-  
+
+  const removeConversation = async (id) => {
+    await deleteConversation(id);
+    conversations = conversations.filter(
+      (conversation) => conversation.id !== id,
+    );
+  };
+
+  const renameConversation = async (newTitle, id) => {
+    await updateConversation(newTitle, id);
+    const conversation = conversations.find((c) => c.id === id);
+    conversation.title = newTitle;
+  };
 </script>
 
 <nav class="navbar">
@@ -32,7 +50,15 @@
        Plus tard : un tableau $state + {#each}, comme pour les messages dans App. -->
   <ul class="conversations">
     {#each conversations as conversation}
-      <ConversationOption title={conversation.title} />
+      <ConversationOption
+        title={conversation.title}
+        id={conversation.id}
+        onDelete={removeConversation}
+        onRename={renameConversation}
+        {onSelect}
+       active = {conversation.id === activeID} 
+
+      />
     {/each}
   </ul>
   <ConversationNew onCreate={addConversation} />
@@ -44,17 +70,5 @@
     flex-direction: column;
     flex: 1;
     gap: var(--space-6);
-  }
-  .conversation {
-    display: flex;
-    align-items: center;
-    border-radius: var(--radius-sm);
-    transition: background var(--transition);
-  }
-  .conversation:hover {
-    background: var(--color-hover);
-  }
-  .conversation--active {
-    background: var(--color-primary-soft);
   }
 </style>

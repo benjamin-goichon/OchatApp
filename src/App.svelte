@@ -20,7 +20,7 @@
   let messages = $state([]);
   let messageEl = $state();
   let API_KEY = $state(localStorage.getItem("API_KEY") ?? "");
-const CONVERSATION_ID = "7ecandgk6ez4saq"
+  let activeConversationId = $state(null);
   // Se relance automatiquement à chaque nouveau message
   //Descend en bas du chat à chaque nouveau message
   $effect(() => {
@@ -38,30 +38,39 @@ const CONVERSATION_ID = "7ecandgk6ez4saq"
     localStorage.setItem("API_KEY", API_KEY);
   };
 
+  const selectConversation = (activeID) => {
+    activeConversationId = activeID;
+  };
   //Appelle getMessages(), puis remplit le tableau messages
-  const loadHistory = async () => {
-    const fil = await getMessages();
-    messages = fil.map((m) => ({ role: m.role, content: m.content }));
+  const loadHistory = async (activeConversationId) => {
+    if (activeConversationId === null) {
+      messages = [];
+      return;
+    } else {
+      const fil = await getMessages(activeConversationId);
+      messages = fil.map((m) => ({ role: m.role, content: m.content }));
+    }
   };
 
   //Lance loadHistory() dès qu'une clé API existe
-$effect(() => {
-  if (API_KEY === "") return;
-  loadHistory();
-});
+  $effect(() => {
+    if (API_KEY === "") return;
+    loadHistory(activeConversationId);
+  });
 
-//Affiche ton message, le sauvegarde, demande la réponse à l'IA, puis la sauvegarde et l'affiche
+  //Affiche ton message, le sauvegarde, demande la réponse à l'IA, puis la sauvegarde et l'affiche
   // Appelée par QuestionArea quand l'utilisateur envoie un message.
   // "async" car on doit attendre la réponse de l'IA (await).
   const addMessage = async (message) => {
+    if (activeConversationId === null) return;
     // 1. On ajoute TON message ({ role: "user", ... }) au tableau
     //    → il s'affiche tout de suite grâce à $state.
     messages.push(message);
-    await saveMessage(message, CONVERSATION_ID);
+    await saveMessage(message, activeConversationId);
     // 2. On envoie tout l'historique à l'IA et on attend sa réponse.
     //    "response" vaut { role: "assistant", content: "..." }.
     const response = await sendMessage(messages, API_KEY);
-    await saveMessage(response, CONVERSATION_ID);
+    await saveMessage(response, activeConversationId);
     // 3. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
     messages.push(response);
   };
@@ -72,7 +81,9 @@ $effect(() => {
     <AskApi {setUserApiKey} />
   {:else}
     <!-- Colonne de gauche : logo + liste des messages -->
-    <aside class="sidebar"><NavBar /></aside>
+    <aside class="sidebar">
+      <NavBar onSelect={selectConversation} activeID={activeConversationId} />
+    </aside>
 
     <!-- Colonne de droite : le chat -->
     <main class="chat">

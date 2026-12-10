@@ -6,8 +6,9 @@ const LIST_DB_URL =
 
 //Lit tous les messages enregistrés en base
 
-const getMessages = async () => {
-  const response = await fetch(`${DB_URL}?sort=created&perPage=500`);
+const getMessages = async (conversationId) => {
+const filter = encodeURIComponent(`conversation="${conversationId}"`);
+  const response = await fetch(`${DB_URL}?sort=created&perPage=500&filter=${filter}`);
 
   if (!response.ok) {
     throw new Error(
@@ -56,6 +57,37 @@ const createConversation = async (conversationName) => {
   return data;
 };
 
+//Supprime une conversation enregistrée dans pocketbase
+
+const deleteConversation = async (conversationId) => {
+  const response = await fetch(`${LIST_DB_URL}/${conversationId}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Erreur ${response.status} lors de la suppression de la conversation`,
+    );
+  }
+};
+
+//Modifie la conversation dans pocketbase
+
+const updateConversation = async (newTitle, conversationId) => {
+  const response = await fetch(`${LIST_DB_URL}/${conversationId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: newTitle }),
+  });
+  if (!response.ok) {
+    console.log(await response.json());
+    throw new Error(
+      `Erreur ${response.status} lors de la modification de la conversation`,
+    );
+  }
+  const data = await response.json();
+  return data;
+};
+
 //Lit toutes les conversations enregistrées en base
 
 const getConversations = async () => {
@@ -69,4 +101,11 @@ const getConversations = async () => {
   return data.items;
 };
 
-export { getMessages, saveMessage, createConversation, getConversations };
+export {
+  getMessages,
+  saveMessage,
+  createConversation,
+  getConversations,
+  deleteConversation,
+  updateConversation
+};
