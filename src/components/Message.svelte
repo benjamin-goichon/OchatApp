@@ -62,6 +62,16 @@
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: none; }
 }
+  /* Erreur : bulle rouge à gauche (role "error", jamais envoyée à l'IA) */
+  .message--error {
+    width: fit-content;
+    max-width: min(80%, 560px);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+    border-radius: var(--radius-md);
+    animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   /* Téléphone : la bulle peut prendre plus de place */
   @media (max-width: 600px) {
     .message--user {

@@ -31,10 +31,21 @@
     messageEl.scrollTo({ top: messageEl.scrollHeight, behavior: "smooth" });
   });
 
-  //Garde la clé API dans le state et dans le localStorage
+  // Message affiché sur l'écran de la clé API quand l'ancienne a été refusée
+  let apiKeyError = $state("");
+
+  // Garde la clé API dans le state et dans le localStorage
   const setUserApiKey = (apiKey) => {
     API_KEY = apiKey;
     localStorage.setItem("API_KEY", API_KEY);
+    apiKeyError = ""; // nouvelle clé → on efface l'ancien message d'erreur
+  };
+
+  // Oublie la clé refusée : API_KEY redevient "" → l'écran AskApi réapparaît
+  const forgetApiKey = () => {
+    API_KEY = "";
+    localStorage.removeItem("API_KEY");
+    apiKeyError = "Ta clé API a été refusée. Entre une clé valide.";
   };
 
   // Charge les messages d'une conversation (ou vide le chat si aucune n'est sélectionnée)
@@ -62,29 +73,46 @@
     //    → il s'affiche tout de suite (et l'écran d'accueil disparaît).
     messages.push(message);
 
-    // 2. Pas encore de conversation ? On en crée une automatiquement.
-    if (activeConversationId === null) {
-      const newConversation = await createConversation("Nouvelle discussion");
-      conversations.push(newConversation); // → elle apparaît dans la NavBar
-      activeConversationId = newConversation.id; // → elle devient active
+    // try / catch : si UNE des étapes suivantes lance une erreur (throw),
+    // on saute directement dans le catch au lieu de planter en silence.
+    try {
+      // 2. Pas encore de conversation ? On en crée une automatiquement.
+      if (activeConversationId === null) {
+        const newConversation = await createConversation("Nouvelle discussion");
+        conversations.push(newConversation); // → elle apparaît dans la NavBar
+        activeConversationId = newConversation.id; // → elle devient active
+      }
+
+      // 3. On sauvegarde ton message dans cette conversation.
+      await saveMessage(message, activeConversationId);
+
+      // 4. On envoie l'historique à l'IA et on attend sa réponse.
+      //    On retire les bulles d'erreur : elles ne font pas partie de la conversation
+      //    (et l'API refuserait le rôle "error").
+      const history = messages.filter((m) => m.role !== "error");
+      const response = await sendMessage(history, API_KEY);
+      await saveMessage(response, activeConversationId);
+
+      // 5. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
+      messages.push(response);
+    } catch (error) {
+      // 401 = l'API d'IA refuse la clé → on la redemande
+      if (error.status === 401) {
+        forgetApiKey();
+        return;
+      }
+      // Toute autre erreur → une bulle rouge dans le chat (non sauvegardée en base)
+      messages.push({
+        role: "error",
+        content: `Oups, quelque chose s'est mal passé : ${error.message}`,
+      });
     }
-
-    // 3. On sauvegarde ton message dans cette conversation.
-    await saveMessage(message, activeConversationId);
-
-    // 4. On envoie tout l'historique à l'IA et on attend sa réponse.
-    //    "response" vaut { role: "assistant", content: "..." }.
-    const response = await sendMessage(messages, API_KEY);
-    await saveMessage(response, activeConversationId);
-
-    // 5. On ajoute la réponse de l'IA au tableau → elle s'affiche à son tour.
-    messages.push(response);
   };
 </script>
 
 <div class="app">
   {#if API_KEY === ""}
-    <AskApi {setUserApiKey} />
+    <AskApi {setUserApiKey} error={apiKeyError} />
   {:else}
     <!-- Colonne de gauche : logo + liste des conversations -->
     <aside class="sidebar">

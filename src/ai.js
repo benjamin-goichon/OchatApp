@@ -51,7 +51,13 @@ const sendMessage = async (messages, apiKey) => {
   // on "lance" une erreur : la fonction s'arrête ici et l'erreur remonte
   // à celui qui a appelé sendMessage (il pourra l'attraper avec try/catch).
   if (!response.ok) {
-    throw new Error(`Erreur ${response.status} lors de l'envoi du message`);
+    const error = new Error(
+      `Erreur ${response.status} lors de l'envoi du message`,
+    );
+    // On "accroche" le code HTTP à l'erreur : App pourra le lire avec error.status
+    // (par exemple 401 = clé API refusée → on redemande la clé).
+    error.status = response.status;
+    throw error;
   }
 
   // Le corps de la réponse arrive en texte JSON → .json() le retransforme en objet JS.

@@ -7,7 +7,8 @@
   import Logo from "./Logo.svelte";
 
   let keyValue = $state("");
-  let { setUserApiKey } = $props();
+  // error : message envoyé par App quand l'ancienne clé a été refusée ("" = pas d'erreur)
+  let { setUserApiKey, error = "" } = $props();
 
   //Nettoie la clé saisie et vérifie qu'elle n'est pas vide
   const handleSubmitApi = (event) => {
@@ -31,6 +32,11 @@
     <label class="askApi__label" for="apiKey">
       Entre ta clé API pour accéder à l'application
     </label>
+
+    <!-- role="alert" : les lecteurs d'écran annoncent ce message dès qu'il apparaît -->
+    {#if error}
+      <p class="askApi__error" role="alert">{error}</p>
+    {/if}
 
     <input
       class="askApi__input"
@@ -108,6 +114,15 @@
   .askApi__label {
     font-size: var(--text-sm);
     color: var(--color-text-muted);
+  }
+
+  /* Message "clé refusée" */
+  .askApi__error {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    color: var(--color-danger);
+    font-size: var(--text-sm);
   }
 
   /* Champ : identique à celui de ConversationNew */
